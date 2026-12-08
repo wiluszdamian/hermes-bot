@@ -1,0 +1,35 @@
+# Hermes Agent — self-hosted assistant (PanelAlpha Engine / Docker Compose)
+# Obraz: https://hub.docker.com/r/nousresearch/hermes-agent
+# Dokumentacja: https://hermes-agent.nousresearch.com/docs/user-guide/docker
+#
+# Brak publikowanych portów: Telegram działa w trybie long-polling,
+# więc nic nie jest wystawione do internetu.
+
+services:
+  hermes:
+    image: nousresearch/hermes-agent:v1.0.0
+    restart: unless-stopped
+    command: ["gateway", "run"]
+
+    environment:
+      HERMES_HOME: /opt/data
+      TZ: ${TZ:-Europe/Warsaw}
+
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.panelalpha
+        required: false
+
+    volumes:
+      # Cały stan bota: konfiguracja, sesje, pamięć, skille.
+      - hermes-data:/opt/data
+      # Twarda konfiguracja: Telegram bez shella, plików i przeglądarki.
+      # Plik jest tylko do odczytu, żeby bot nie mógł sam sobie poszerzyć uprawnień.
+      - ./config/config.yaml:/opt/data/config.yaml:ro
+
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  hermes-data:
