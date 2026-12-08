@@ -6,28 +6,14 @@
 # Wymaga logowania (basic auth) ustawionego w HERMES_DASHBOARD_BASIC_AUTH_*.
 
 services:
-  # Jednorazowy pomocnik: nadpisuje konfigurację w wolumenie naszą wersją,
-  # zanim wystartuje gateway. Dzięki temu repo jest źródłem prawdy, a bot
-  # nie startuje z domyślnym, pełnym dostępem do shella.
-  seed:
-    image: nousresearch/hermes-agent:v1.0.0
-    restart: "no"
-    user: root
-    entrypoint:
-      - /bin/sh
-      - -c
-      - "cp -f /seed/config.yaml /opt/data/config.yaml && chown hermes:hermes /opt/data/config.yaml"
-    volumes:
-      - hermes-data:/opt/data
-      - ./config:/seed:ro
-
   hermes:
     image: nousresearch/hermes-agent:v1.0.0
     restart: unless-stopped
+
+    # Nasz wrapper wgrywa konfigurację, czyści resztki przerwanej publikacji
+    # i oddaje sterowanie oryginalnemu entrypointowi obrazu.
+    entrypoint: ["/bin/sh", "/prestart.sh"]
     command: ["gateway", "run"]
-    depends_on:
-      seed:
-        condition: service_completed_successfully
 
     ports:
       - "9120:9120"
@@ -45,6 +31,9 @@ services:
     volumes:
       # Cały stan bota: konfiguracja, sesje, pamięć, skille.
       - hermes-data:/opt/data
+      # Konfiguracja z repozytorium, wgrywana przy każdym starcie.
+      - ./config:/seed:ro
+      - ./scripts/prestart.sh:/prestart.sh:ro
 
     security_opt:
       - no-new-privileges:true
