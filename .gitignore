@@ -1,0 +1,5 @@
+.env
+.env.panelalpha
+.env.local
+*.log
+data/

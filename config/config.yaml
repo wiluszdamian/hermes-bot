@@ -1,0 +1,8 @@
+# Konfiguracja startowa Hermes Agent.
+# Reszta ustawień pochodzi z domyślnych wartości aplikacji.
+# Ten plik jest montowany tylko do odczytu na /opt/data/config.yaml.
+
+# Telegram dostaje wyłącznie narzędzia read-only.
+# Świadomie bez: terminal, file, browser, image, tts, cronjob, messaging.
+platform_toolsets:
+  telegram: [web, vision, skills, todo]
