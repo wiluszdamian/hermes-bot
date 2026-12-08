@@ -36,6 +36,17 @@ Czego to nie chroni: model nadal może zostać zmanipulowany treścią strony (p
 
 Zmień tag obrazu w `docker-compose.yml` (np. `v1.0.0` → nowszy) i zrób **Rebuild**. Wolumen z danymi zostaje.
 
+## Zmiana konfiguracji
+
+`config/config.yaml` jest wgrywany do wolumenu tylko przy **pierwszym** starcie (obraz kopiuje szablon do `/opt/data/config.yaml`). Późniejsze zmiany w repo nie nadpiszą istniejącej konfiguracji. Żeby je zastosować, wejdź do kontenera i podmień plik:
+
+```sh
+cp /opt/hermes/cli-config.yaml.example /opt/data/config.yaml
+hermes gateway restart
+```
+
+Albo usuń wolumen `hermes-data` i zrób Rebuild — stracisz historię czatów i pamięć bota.
+
 ## Kopia zapasowa
 
 Wolumen `hermes-data` zawiera konfigurację, sesje i pamięć. PanelAlpha kopiuje nazwane wolumeny przy klonowaniu/stagingu; niezależnie rób okresowy backup na serwerze.

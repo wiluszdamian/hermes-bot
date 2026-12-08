@@ -27,9 +27,10 @@ services:
     volumes:
       # Cały stan bota: konfiguracja, sesje, pamięć, skille.
       - hermes-data:/opt/data
-      # Twarda konfiguracja: model, panel WWW i narzędzia bez shella.
-      # Plik jest tylko do odczytu, żeby bot nie mógł sam sobie poszerzyć uprawnień.
-      - ./config/config.yaml:/opt/data/config.yaml:ro
+      # Obraz kopiuje ten szablon do /opt/data/config.yaml przy pierwszym
+      # starcie. Podmieniamy go, żeby od razu ustawić model, panel WWW
+      # i narzędzia bez shella. Plik jest tylko do odczytu.
+      - ./config/config.yaml:/opt/hermes/cli-config.yaml.example:ro
 
     security_opt:
       - no-new-privileges:true
