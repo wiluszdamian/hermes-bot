@@ -16,7 +16,7 @@ Bot działa w kontenerze, gada przez Telegram w trybie long-polling (nie wystawi
 2. Po utworzeniu projektu wejdź w **Environment variables** i ustaw:
    - `TELEGRAM_BOT_TOKEN` — token z [@BotFather](https://t.me/BotFather),
    - `TELEGRAM_ALLOWED_USERS` — Twoje numeryczne ID (odczytasz je np. przez [@userinfobot](https://t.me/userinfobot)); kilka ID oddziel przecinkami,
-   - jeden klucz modelu: `OPENROUTER_API_KEY` albo `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GOOGLE_API_KEY`.
+   - klucz modelu: domyślnie `OPENCODE_GO_API_KEY` (model `deepseek-v4.1-flash`). Innego dostawcę ustawiasz w `config/config.yaml` (`model.provider`, `model.default`).
 3. Zrestartuj projekt (zmiana zmiennej środowiskowej restartuje aplikację; jeśli nie — **Rebuild**).
 4. Napisz do bota na Telegramie.
 
@@ -24,7 +24,7 @@ Bez `TELEGRAM_ALLOWED_USERS` bot nie powinien odpowiadać nikomu — to allowlis
 
 ## Bezpieczeństwo
 
-- Brak opublikowanych portów: Telegram łączy się wychodząco, panel bota nie jest dostępny z internetu.
+- Bot nie publikuje żadnego portu: Telegram łączy się wychodząco. Na świat wystawiona jest tylko statyczna strona-status na porcie 8080 (`web/`), bez dostępu do agenta.
 - Brak dostępu do shella, plików i przeglądarki z poziomu czatu (`platform_toolsets.telegram`).
 - Brak gniazda Dockera i bind-mountów poza projektem; dane tylko na wolumenie.
 - Klucze wyłącznie w zmiennych środowiskowych projektu, nigdy w repozytorium.
