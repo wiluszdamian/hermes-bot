@@ -2,34 +2,35 @@
 
 Gotowy do wdrożenia Hermes Agent (Nous Research) jako projekt Docker Compose w PanelAlpha Engine.
 
-Bot działa w kontenerze, gada przez Telegram w trybie long-polling (nie wystawia żadnego portu na świat) i trzyma cały swój stan na wolumenie `hermes-data`.
+Rozmawiasz z nim w panelu WWW (Hermes Webapp) pod `https://hermes.wilusz.tech`, po zalogowaniu. Telegram jest opcjonalny — bez tokena bot go nie uruchamia.
 
 ## Co jest w środku
 
-- `docker-compose.yml` — jeden serwis `hermes`, obraz `nousresearch/hermes-agent`, nazwany wolumen na `/opt/data`.
-- `seed/config.yaml` — startowa konfiguracja: Telegram dostaje **tylko** narzędzia `web`, `vision`, `skills`, `todo` (bez shella, plików, przeglądarki, crona i wysyłki wiadomości).
+- `docker-compose.yml` — serwis `hermes`, obraz `nousresearch/hermes-agent`, port `9120` (panel WWW), nazwany wolumen na `/opt/data`.
+- `config/config.yaml` — model, panel WWW i narzędzia: czat dostaje **tylko** `web`, `vision`, `skills`, `todo` (bez shella, plików, przeglądarki, crona i wysyłki wiadomości).
 - `.env.example` — lista zmiennych, które ustawiasz w panelu.
 
 ## Wdrożenie
 
 1. W PanelAlpha: **Add Project → Git** i podaj adres tego repozytorium.
-2. Po utworzeniu projektu wejdź w **Environment variables** i ustaw:
-   - `TELEGRAM_BOT_TOKEN` — token z [@BotFather](https://t.me/BotFather),
-   - `TELEGRAM_ALLOWED_USERS` — Twoje numeryczne ID (odczytasz je np. przez [@userinfobot](https://t.me/userinfobot)); kilka ID oddziel przecinkami,
-   - klucz modelu: domyślnie `OPENCODE_GO_API_KEY` (model `deepseek-v4.1-flash`). Innego dostawcę ustawiasz w `config/config.yaml` (`model.provider`, `model.default`).
-3. Zrestartuj projekt (zmiana zmiennej środowiskowej restartuje aplikację; jeśli nie — **Rebuild**).
-4. Napisz do bota na Telegramie.
+2. Ustaw **Environment variables**:
+   - `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` — np. `admin`,
+   - `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` — długie hasło,
+   - `HERMES_DASHBOARD_BASIC_AUTH_SECRET` — losowy sekret (`openssl rand -base64 32`),
+   - `OPENCODE_GO_API_KEY` — klucz modelu (domyślnie `opencode-go` / `deepseek-v4.1-flash`).
+3. Przypisz domenę `hermes.wilusz.tech` do projektu (port 9120).
+4. Otwórz `https://hermes.wilusz.tech` i zaloguj się.
 
-Bez `TELEGRAM_ALLOWED_USERS` bot nie powinien odpowiadać nikomu — to allowlista, nie opcja.
+Zmiana zmiennej środowiskowej restartuje aplikację. Zmiana `config/config.yaml` w repozytorium wymaga **Rebuild**.
 
 ## Bezpieczeństwo
 
-- Bot nie publikuje żadnego portu: Telegram łączy się wychodząco. Na świat wystawiona jest tylko statyczna strona-status na porcie 8080 (`web/`), bez dostępu do agenta.
-- Brak dostępu do shella, plików i przeglądarki z poziomu czatu (`platform_toolsets.telegram`).
+- Jedyny wystawiony port to panel WWW na 9120, za Cloudflare i basic auth.
+- Czat nie ma dostępu do shella, plików ani przeglądarki (`platform_toolsets`).
 - Brak gniazda Dockera i bind-mountów poza projektem; dane tylko na wolumenie.
 - Klucze wyłącznie w zmiennych środowiskowych projektu, nigdy w repozytorium.
 
-Czego to nie chroni: model nadal może zostać zmanipulowany treścią strony (prompt injection), a odpowiedzi mogą być błędne. Nie podawaj mu danych, których nie chcesz wysłać do dostawcy modelu.
+Czego to nie chroni: model nadal może zostać zmanipulowany treścią strony (prompt injection), a odpowiedzi mogą być błędne. Nie podawaj mu danych, których nie chcesz wysłać do dostawcy modelu. Hasło do panelu traktuj jak hasło do konta — wyciek oznacza dostęp do czatu.
 
 ## Aktualizacja
 
@@ -37,7 +38,7 @@ Zmień tag obrazu w `docker-compose.yml` (np. `v1.0.0` → nowszy) i zrób **Reb
 
 ## Kopia zapasowa
 
-Wolumen `hermes-data` zawiera konfigurację, sesje i pamięć. PanelAlpha kopiuje nazwane wolumeny przy klonowaniu/stagingu; niezależnie rób okresowy backup na serwerze (`docker run --rm -v <projekt>_hermes-data:/data ...`).
+Wolumen `hermes-data` zawiera konfigurację, sesje i pamięć. PanelAlpha kopiuje nazwane wolumeny przy klonowaniu/stagingu; niezależnie rób okresowy backup na serwerze.
 
 ## Logi
 

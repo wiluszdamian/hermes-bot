@@ -7,7 +7,16 @@ model:
   provider: "opencode-go"
   default: "deepseek-v4.1-flash"
 
-# Telegram dostaje wyłącznie narzędzia read-only.
+# Panel WWW (Hermes Webapp) dostępny pod adresem z public_url.
+# Logowanie: basic auth z HERMES_DASHBOARD_BASIC_AUTH_* (zmienne w PanelAlpha).
+webapp:
+  enabled: true
+  host: "0.0.0.0"
+  port: 9120
+  public_url: "https://hermes.wilusz.tech"
+
+# Czat w panelu dostaje wyłącznie narzędzia read-only.
 # Świadomie bez: terminal, file, browser, image, tts, cronjob, messaging.
 platform_toolsets:
+  cli: [web, vision, skills, todo]
   telegram: [web, vision, skills, todo]

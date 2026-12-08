@@ -2,24 +2,17 @@
 # Obraz: https://hub.docker.com/r/nousresearch/hermes-agent
 # Dokumentacja: https://hermes-agent.nousresearch.com/docs/user-guide/docker
 #
-# Brak publikowanych portów: Telegram działa w trybie long-polling,
-# więc nic nie jest wystawione do internetu.
+# Panel WWW działa na porcie 9120 i jest jedynym wystawionym portem.
+# Wymaga logowania (basic auth) ustawionego w HERMES_DASHBOARD_BASIC_AUTH_*.
 
 services:
-  # Strona-status na porcie 8080. Dzięki niej domena ma co pokazać,
-  # a bot nie wystawia na świat żadnego własnego portu.
-  web:
-    image: nginx:alpine
-    restart: unless-stopped
-    ports:
-      - "8080:80"
-    volumes:
-      - ./web:/usr/share/nginx/html:ro
-
   hermes:
     image: nousresearch/hermes-agent:v1.0.0
     restart: unless-stopped
     command: ["gateway", "run"]
+
+    ports:
+      - "9120:9120"
 
     environment:
       HERMES_HOME: /opt/data
@@ -34,7 +27,7 @@ services:
     volumes:
       # Cały stan bota: konfiguracja, sesje, pamięć, skille.
       - hermes-data:/opt/data
-      # Twarda konfiguracja: Telegram bez shella, plików i przeglądarki.
+      # Twarda konfiguracja: model, panel WWW i narzędzia bez shella.
       # Plik jest tylko do odczytu, żeby bot nie mógł sam sobie poszerzyć uprawnień.
       - ./config/config.yaml:/opt/data/config.yaml:ro
 
