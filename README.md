@@ -7,6 +7,7 @@ Rozmawiasz z nim w panelu WWW (Hermes Webapp) pod `https://hermes.wilusz.tech`, 
 ## Co jest w środku
 
 - `docker-compose.yml` — serwis `hermes`, obraz `nousresearch/hermes-agent`, port `9120` (panel WWW), nazwany wolumen na `/opt/data`.
+- `scripts/prestart.sh` — przed startem wgrywa `config/config.yaml` do wolumenu i czyści resztki przerwanej publikacji zależności.
 - `config/config.yaml` — model, panel WWW i narzędzia: czat dostaje **tylko** `web`, `vision`, `skills`, `todo` (bez shella, plików, przeglądarki, crona i wysyłki wiadomości).
 - `.env.example` — lista zmiennych, które ustawiasz w panelu.
 
@@ -19,7 +20,7 @@ Rozmawiasz z nim w panelu WWW (Hermes Webapp) pod `https://hermes.wilusz.tech`, 
    - `HERMES_DASHBOARD_BASIC_AUTH_SECRET` — losowy sekret (`openssl rand -base64 32`),
    - `OPENCODE_GO_API_KEY` — klucz modelu (domyślnie `opencode-go` / `deepseek-v4.1-flash`).
 3. Przypisz domenę `hermes.wilusz.tech` do projektu (port 9120).
-4. Otwórz `https://hermes.wilusz.tech` i zaloguj się.
+4. Otwórz `https://hermes.wilusz.tech`, zaloguj się i w **Settings → Providers & Keys** dodaj klucz OpenCode Go (model `deepseek-v4.1-flash`). Klucz z env bywa niewidoczny dla webappki — dodanie go w panelu jest pewne.
 
 Zmiana zmiennej środowiskowej restartuje aplikację. Zmiana `config/config.yaml` w repozytorium wymaga **Rebuild**.
 
@@ -38,7 +39,7 @@ Zmień tag obrazu w `docker-compose.yml` (np. `v1.0.0` → nowszy) i zrób **Reb
 
 ## Zmiana konfiguracji
 
-Edytuj `config/config.yaml` i zrób **Rebuild**. Kontener `seed` nadpisuje konfigurację w wolumenie przy każdym wdrożeniu, więc zmiany z repo zawsze wchodzą. Zwykły restart kontenera (bez wdrożenia) konfiguracji nie nadpisuje.
+Edytuj `config/config.yaml` i zrób **Rebuild**. Skrypt `scripts/prestart.sh` wgrywa konfigurację do wolumenu przy każdym starcie kontenera, więc zmiany z repo zawsze wchodzą. Klucz modelu dodany w panelu (Settings → Providers & Keys) jest zapisywany osobno i przetrwa wdrożenie.
 
 ## Kopia zapasowa
 
