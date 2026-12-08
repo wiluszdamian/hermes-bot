@@ -38,14 +38,7 @@ Zmień tag obrazu w `docker-compose.yml` (np. `v1.0.0` → nowszy) i zrób **Reb
 
 ## Zmiana konfiguracji
 
-`config/config.yaml` jest wgrywany do wolumenu tylko przy **pierwszym** starcie (obraz kopiuje szablon do `/opt/data/config.yaml`). Późniejsze zmiany w repo nie nadpiszą istniejącej konfiguracji. Żeby je zastosować, wejdź do kontenera i podmień plik:
-
-```sh
-cp /opt/hermes/cli-config.yaml.example /opt/data/config.yaml
-hermes gateway restart
-```
-
-Albo usuń wolumen `hermes-data` i zrób Rebuild — stracisz historię czatów i pamięć bota.
+Edytuj `config/config.yaml` i zrób **Rebuild**. Kontener `seed` nadpisuje konfigurację w wolumenie przy każdym wdrożeniu, więc zmiany z repo zawsze wchodzą. Zwykły restart kontenera (bez wdrożenia) konfiguracji nie nadpisuje.
 
 ## Kopia zapasowa
 

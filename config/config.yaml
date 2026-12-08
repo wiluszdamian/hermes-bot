@@ -1,6 +1,6 @@
 # Konfiguracja startowa Hermes Agent.
 # Reszta ustawień pochodzi z domyślnych wartości aplikacji.
-# Ten plik jest montowany tylko do odczytu na /opt/data/config.yaml.
+# Kontener `seed` kopiuje ten plik do /opt/data/config.yaml przy wdrożeniu.
 
 # Model: OpenCode Go (subskrypcja opencode.ai), klucz w OPENCODE_GO_API_KEY.
 model:
